@@ -5076,7 +5076,10 @@
       'ACP',
       'INSTA',
       '3MM',
-      'ALUPRIMA 3MM'
+      'ALUPRIMA 3MM',
+      'ALUSHARK',
+      'ALUPRIMA 3 MM',
+      'ALUSHARK PLUS'
     ];
 
     const SEALANT_KEYWORDS = [
@@ -5159,8 +5162,9 @@
         return 'SEALANT';
       }
 
-      // PRIORITAS 8: KATA KUNCI ACP
-      const matchesAcpKeyword = ACP_KEYWORDS.some(kw => n.includes(kw));
+      // PRIORITAS 8: KATA KUNCI ACP (ALUSHARK, ALUPRIMA 3MM, ALUPRIMA 3 MM, ALUSHARK PLUS, dll.)
+      const explicitAcpPhrases = ['ALUSHARK', 'ALUPRIMA 3MM', 'ALUPRIMA 3 MM', 'ALUSHARK PLUS'];
+      const matchesAcpKeyword = explicitAcpPhrases.some(p => n.includes(p)) || ACP_KEYWORDS.some(kw => n.includes(kw));
       if (matchesAcpKeyword) {
         return 'ACP';
       }
@@ -7213,7 +7217,16 @@
           if (Array.isArray(parsed) && parsed.length > 0) {
             const cleaned = parsed.filter(it => String(it && it.name || '').replace(/[\s\u00A0]+/g, ' ').trim().toUpperCase() !== 'NAMA BARANG');
             cleaned.forEach(it => {
-              it.cat = normalizeOrReclassifyCategory(it.cat, it.name, it.packUnit);
+              const upName = String(it && it.name || '').replace(/[\s\u00A0]+/g, ' ').trim().toUpperCase();
+              const isExplicitAcp = ['ALUSHARK', 'ALUPRIMA 3MM', 'ALUPRIMA 3 MM', 'ALUSHARK PLUS'].some(p => upName.includes(p));
+              const isExplicitSealant = ['BOSTIK', 'MAXBOND', 'DEXTONE', 'ENDURIS'].some(p => upName.includes(p));
+              if (isExplicitAcp) {
+                it.cat = 'ACP';
+              } else if (isExplicitSealant) {
+                it.cat = 'SEALANT';
+              } else {
+                it.cat = normalizeOrReclassifyCategory(it.cat, it.name, it.packUnit);
+              }
               applyDynamicPackRuleToItem(it);
             });
             return cleaned;
